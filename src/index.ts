@@ -74,7 +74,7 @@ client.on(Events.MessageCreate, async (message: Message) => {
   if (lang === 'other') return
 
   const targetLang = lang === 'korean' ? 'English' : 'Korean'
-  const flag = targetLang === 'English' ? '🇺🇸' : '🇰🇷'
+  const flag = targetLang === 'English' ? 'EN' : 'KR'
 
   try {
     const translated = await translate(content, targetLang)

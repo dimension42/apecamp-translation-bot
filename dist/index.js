@@ -70,7 +70,7 @@ client.on(discord_js_1.Events.MessageCreate, async (message) => {
     if (lang === 'other')
         return;
     const targetLang = lang === 'korean' ? 'English' : 'Korean';
-    const flag = targetLang === 'English' ? '🇺🇸' : '🇰🇷';
+    const flag = targetLang === 'English' ? 'EN' : 'KR';
     try {
         const translated = await translate(content, targetLang);
         if (!translated)
