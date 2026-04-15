@@ -26,7 +26,6 @@ const openai = new OpenAI({ apiKey: OPENAI_API_KEY })
 
 const EXCLUDED_CHANNELS = new Set([
   process.env.ANNOUNCEMENT_CHANNEL_ID,
-  process.env.SAY_HELLO_CHANNEL_ID,
 ])
 
 function detectLanguage(text: string): 'korean' | 'english' | 'other' {

@@ -26,7 +26,6 @@ const client = new discord_js_1.Client({
 const openai = new openai_1.default({ apiKey: OPENAI_API_KEY });
 const EXCLUDED_CHANNELS = new Set([
     process.env.ANNOUNCEMENT_CHANNEL_ID,
-    process.env.SAY_HELLO_CHANNEL_ID,
 ]);
 function detectLanguage(text) {
     const koreanChars = (text.match(/[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/g) || []).length;
