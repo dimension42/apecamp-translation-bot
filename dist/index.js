@@ -70,13 +70,12 @@ client.on(discord_js_1.Events.MessageCreate, async (message) => {
     if (lang === 'other')
         return;
     const targetLang = lang === 'korean' ? 'English' : 'Korean';
-    const flag = targetLang === 'English' ? 'EN' : 'KR';
     try {
         const translated = await translate(content, targetLang);
         if (!translated)
             return;
         if (message.channel instanceof discord_js_1.TextChannel || 'send' in message.channel) {
-            await message.channel.send(`${flag} ${translated}`);
+            await message.channel.send(translated);
         }
     }
     catch (error) {

@@ -74,14 +74,13 @@ client.on(Events.MessageCreate, async (message: Message) => {
   if (lang === 'other') return
 
   const targetLang = lang === 'korean' ? 'English' : 'Korean'
-  const flag = targetLang === 'English' ? 'EN' : 'KR'
 
   try {
     const translated = await translate(content, targetLang)
     if (!translated) return
 
     if (message.channel instanceof TextChannel || 'send' in message.channel) {
-      await (message.channel as TextChannel).send(`${flag} ${translated}`)
+      await (message.channel as TextChannel).send(translated)
     }
   } catch (error) {
     console.error('Translation error:', error)
