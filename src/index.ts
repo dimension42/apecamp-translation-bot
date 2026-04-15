@@ -1,6 +1,19 @@
 import { Client, GatewayIntentBits, Events, Message, TextChannel } from 'discord.js'
 import OpenAI from 'openai'
 
+// 환경변수 상태 출력 (디버깅용)
+console.log('🔍 ENV CHECK:')
+console.log('  DISCORD_BOT_TOKEN:', process.env.DISCORD_BOT_TOKEN ? '✅ set' : '❌ missing')
+console.log('  OPENAI_API_KEY:', process.env.OPENAI_API_KEY ? '✅ set' : '❌ missing')
+console.log('  ANNOUNCEMENT_CHANNEL_ID:', process.env.ANNOUNCEMENT_CHANNEL_ID ? '✅ set' : '❌ missing')
+console.log('  SAY_HELLO_CHANNEL_ID:', process.env.SAY_HELLO_CHANNEL_ID ? '✅ set' : '❌ missing')
+
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY
+if (!OPENAI_API_KEY) {
+  console.error('❌ OPENAI_API_KEY is not set. Exiting.')
+  process.exit(1)
+}
+
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
@@ -9,7 +22,7 @@ const client = new Client({
   ],
 })
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+const openai = new OpenAI({ apiKey: OPENAI_API_KEY })
 
 const EXCLUDED_CHANNELS = new Set([
   process.env.ANNOUNCEMENT_CHANNEL_ID,
