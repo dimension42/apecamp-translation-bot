@@ -1,0 +1,81 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const discord_js_1 = require("discord.js");
+const openai_1 = __importDefault(require("openai"));
+const client = new discord_js_1.Client({
+    intents: [
+        discord_js_1.GatewayIntentBits.Guilds,
+        discord_js_1.GatewayIntentBits.GuildMessages,
+        discord_js_1.GatewayIntentBits.MessageContent,
+    ],
+});
+const openai = new openai_1.default({ apiKey: process.env.OPENAI_API_KEY });
+const EXCLUDED_CHANNELS = new Set([
+    process.env.ANNOUNCEMENT_CHANNEL_ID,
+    process.env.SAY_HELLO_CHANNEL_ID,
+]);
+function detectLanguage(text) {
+    const koreanChars = (text.match(/[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/g) || []).length;
+    const englishChars = (text.match(/[a-zA-Z]/g) || []).length;
+    if (koreanChars === 0 && englishChars === 0)
+        return 'other';
+    if (koreanChars >= englishChars)
+        return 'korean';
+    return 'english';
+}
+async function translate(text, targetLang) {
+    const response = await openai.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+            {
+                role: 'system',
+                content: `You are a translator for APE CAMP 2026, an art and technology camp. Translate the following message to ${targetLang}. Keep the tone natural and conversational. Return only the translated text with no explanation.`,
+            },
+            {
+                role: 'user',
+                content: text,
+            },
+        ],
+        max_tokens: 1000,
+    });
+    return response.choices[0].message.content?.trim() ?? null;
+}
+client.once(discord_js_1.Events.ClientReady, (c) => {
+    console.log(`✅ Logged in as ${c.user.tag}`);
+});
+client.on(discord_js_1.Events.MessageCreate, async (message) => {
+    // 봇 메시지 무시
+    if (message.author.bot)
+        return;
+    // 제외 채널 무시
+    if (EXCLUDED_CHANNELS.has(message.channelId))
+        return;
+    const content = message.content.trim();
+    if (!content)
+        return;
+    const lang = detectLanguage(content);
+    if (lang === 'other')
+        return;
+    const targetLang = lang === 'korean' ? 'English' : 'Korean';
+    const flag = targetLang === 'English' ? '🇺🇸' : '🇰🇷';
+    try {
+        const translated = await translate(content, targetLang);
+        if (!translated)
+            return;
+        if (message.channel instanceof discord_js_1.TextChannel || 'send' in message.channel) {
+            await message.channel.send(`${flag} ${translated}`);
+        }
+    }
+    catch (error) {
+        console.error('Translation error:', error);
+    }
+});
+const token = process.env.DISCORD_BOT_TOKEN;
+if (!token) {
+    console.error('❌ DISCORD_BOT_TOKEN is not set');
+    process.exit(1);
+}
+client.login(token);
