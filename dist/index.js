@@ -56,9 +56,11 @@ async function translate(text, targetLang) {
 client.once(discord_js_1.Events.ClientReady, (c) => {
     console.log(`✅ Logged in as ${c.user.tag}`);
 });
+// 팀봇 ID — 요약 메시지는 번역 허용
+const TEAM_BOT_ID = '1493865234664783972';
 client.on(discord_js_1.Events.MessageCreate, async (message) => {
-    // 봇 메시지 무시
-    if (message.author.bot)
+    // 팀봇 외 봇 메시지 무시
+    if (message.author.bot && message.author.id !== TEAM_BOT_ID)
         return;
     // 제외 채널 무시
     if (EXCLUDED_CHANNELS.has(message.channelId))
