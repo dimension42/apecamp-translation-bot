@@ -24,9 +24,16 @@ const client = new discord_js_1.Client({
     ],
 });
 const openai = new openai_1.default({ apiKey: OPENAI_API_KEY });
+// 번역 제외 채널. #announcement는 항상 제외(하드코딩) + 환경변수로 추가 지정 가능.
+// EXCLUDED_CHANNEL_IDS: 쉼표 구분으로 여러 채널 ID 지정 가능 (예: "111,222").
 const EXCLUDED_CHANNELS = new Set([
+    '1486998313520730123', // #announcement
     process.env.ANNOUNCEMENT_CHANNEL_ID,
-]);
+    ...(process.env.EXCLUDED_CHANNEL_IDS ?? '').split(','),
+]
+    .map((id) => (id ?? '').trim())
+    .filter((id) => id.length > 0));
+console.log('🚫 번역 제외 채널:', [...EXCLUDED_CHANNELS].join(', ') || '(none)');
 function detectLanguage(text) {
     const koreanChars = (text.match(/[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/g) || []).length;
     const englishChars = (text.match(/[a-zA-Z]/g) || []).length;
