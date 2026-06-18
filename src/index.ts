@@ -48,7 +48,7 @@ function detectLanguage(text: string): 'korean' | 'english' | 'other' {
 
 async function translate(text: string, targetLang: 'Korean' | 'English'): Promise<string | null> {
   const response = await openai.chat.completions.create({
-    model: 'gpt-4o-mini',
+    model: 'gpt-4o',
     messages: [
       {
         role: 'system',
