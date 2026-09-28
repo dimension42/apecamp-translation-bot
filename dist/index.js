@@ -45,18 +45,29 @@ function detectLanguage(text) {
 }
 async function translate(text, targetLang) {
     const response = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-5.4',
+        // 채팅 번역은 추론이 거의 필요 없음 — low 로 지연 최소화
+        reasoning_effort: 'low',
         messages: [
             {
                 role: 'system',
-                content: `You are a translator for APE CAMP 2026, an art and technology camp. Translate the following message to ${targetLang}. Keep the tone natural and conversational. Return only the translated text with no explanation.`,
+                content: `You are a translator for APE CAMP 2026, an art and technology camp for young creators. Translate the following Discord message to ${targetLang}.
+
+Rules:
+- Keep the tone natural and conversational, as a native speaker would write in a group chat.
+- Preserve @mentions, #channels, URLs, emoji, and code as-is.
+- Render Korean laughter (ㅋㅋ, ㅎㅎ) as "lol" / "haha" naturally; render "lol"/"haha" as ㅋㅋ/ㅎㅎ.
+- Translate camp terms fully into the target language, using these pairs in both directions: 멘토링 ↔ mentoring, 피칭 ↔ pitching, 트랙 ↔ track, 팀 매칭 ↔ team matching. Only the track names themselves (Arts / Producer / Engineer) stay in English, e.g. "Engineer track" → "Engineer 트랙".
+- Localize times and dates (e.g. "3pm" → "오후 3시", "오후 3시" → "3pm").
+- Return only the translated text with no explanation.`,
             },
             {
                 role: 'user',
                 content: text,
             },
         ],
-        max_tokens: 1000,
+        // GPT-5 계열은 max_tokens 대신 max_completion_tokens 사용 (추론 토큰 포함)
+        max_completion_tokens: 2000,
     });
     return response.choices[0].message.content?.trim() ?? null;
 }
